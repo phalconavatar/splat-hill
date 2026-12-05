@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#3fa9f5"/>
+  <!-- shadow -->
+  <ellipse cx="256" cy="420" rx="178" ry="20" fill="#1b2a3c" opacity="0.25"/>
+  <g stroke="#1b2a3c" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+    <!-- barrel -->
+    <path d="M268 222 L384 140" stroke-width="58"/>
+    <path d="M268 222 L384 140" stroke="#ff6b57" stroke-width="30"/>
+    <!-- splat at the muzzle -->
+    <path transform="translate(-26 14)" d="M404 92 Q418 66 430 92 Q456 84 446 110 Q470 122 444 134 Q452 160 426 150 Q412 174 400 148 Q374 156 384 130 Q362 116 388 106 Q380 80 404 92 Z" fill="#ffc93c"/>
+    <!-- turret dome -->
+    <path d="M168 262 A88 88 0 0 1 344 262 Z" fill="#ff6b57"/>
+    <!-- body -->
+    <rect x="112" y="250" width="288" height="96" rx="40" fill="#ff6b57"/>
+    <!-- treads -->
+    <rect x="96" y="324" width="320" height="84" rx="42" fill="#1b2a3c"/>
+  </g>
+  <!-- wheels -->
+  <g fill="#ffc93c">
+    <circle cx="150" cy="366" r="22"/>
+    <circle cx="219" cy="366" r="22"/>
+    <circle cx="293" cy="366" r="22"/>
+    <circle cx="362" cy="366" r="22"/>
+  </g>
+  <!-- googly eyes -->
+  <g stroke="#1b2a3c" stroke-width="12" fill="#ffffff">
+    <circle cx="214" cy="226" r="38"/>
+    <circle cx="298" cy="226" r="38"/>
+  </g>
+  <g fill="#1b2a3c">
+    <circle cx="224" cy="238" r="17"/>
+    <circle cx="308" cy="238" r="17"/>
+  </g>
+</svg>
