@@ -7,7 +7,7 @@
    IDEA a toy diorama: two wind-up tanks with googly eyes on a hill
    PICTURE the live battlefield canvas, sky to grass, filling the first screen
    COLOUR AND TYPE sky blue ground, coral vs teal players, sunny yellow accent; Fredoka rounded
-   LAYOUT scoreboard bar; field with ammo panel beside it on wide screens, below it on phones; control tray */
+   LAYOUT scoreboard bar; field with ammo panel beside it on wide screens; on narrower ones a one-row ammo picker that opens into a grid; control tray */
 :root{color-scheme:light dark;--bg:light-dark(#bfe6ff,#122236);--tray:light-dark(#ffffff,#1d3050);--ink:light-dark(#1b2a3c,#eef4ff);--mute:light-dark(#5a6b80,#a9bad3);--line:light-dark(#d6e6f5,#2e4669);--p0:#ff6b57;--p1:#15a39c;--sun:#ffc93c;--btn:light-dark(#eef6ff,#27406a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -37,6 +37,10 @@ canvas{display:block;width:100%;aspect-ratio:1000/560;cursor:crosshair}
 .field{display:grid;gap:14px}
 .arm{background:var(--tray);border-radius:20px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .arm h2{margin:0 2px;font-size:15px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.pick{display:none;gap:6px}
+.pick .sq{flex:none;min-width:48px;min-height:48px;border-radius:14px;border:0;background:var(--btn);color:var(--ink);font:inherit;font-size:24px;cursor:pointer}
+.pick .chip{flex:1;min-height:48px;font-size:16px;border-color:var(--sun);background:light-dark(#fff6d6,#4a3f12)}
+.pick .chip .car{margin-left:4px;color:var(--mute);font-size:13px}
 .wp{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .chip{display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 10px 4px 8px;text-align:left;line-height:1.15;border-radius:14px;border:2px solid var(--line);background:var(--btn);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
 .chip i{width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:inset -3px -3px 0 #0002,0 0 0 1px #0001}
@@ -57,6 +61,7 @@ button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible{outline:3px solid var(--p1);outline-offset:2px}
 .hint{margin:10px 0 0;color:var(--mute);font-size:14px}
 @media(min-width:900px){.wrap{max-width:1320px}.field{grid-template-columns:1fr 250px}.arm{contain:size;min-height:0}.wp{grid-template-columns:1fr;overflow-y:auto;flex:1;min-height:0;align-content:start;padding-right:2px}}
+@media(max-width:899px){.arm h2{display:none}.pick{display:flex}.arm:not(.open) .wp{display:none}}
 @media(max-width:600px){.wp{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.chip{font-size:14px;min-height:40px}.sb{justify-content:flex-start}.top .ic{margin-left:auto}.card{padding:16px}.card h2{font-size:26px}}
 @media(prefers-reduced-motion:reduce){.pl{transition:none}}
 </style></head><body>
@@ -72,7 +77,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--p1);outline-off
  </header>
  <div class="field">
   <div class="stage"><canvas id="cv" width="1000" height="560" aria-label="Battlefield"></canvas><div class="ov" id="ov"></div></div>
-  <aside class="arm"><h2 id="armh">Ammo</h2><div class="wp" id="wp" role="group" aria-labelledby="armh"></div><p class="wd" id="wd"></p></aside>
+  <aside class="arm" id="arm"><h2 id="armh">Ammo</h2><div class="pick"><button class="sq" id="wprev" aria-label="Previous ammo">‹</button><button class="chip" id="armt" aria-expanded="false" aria-controls="wp"></button><button class="sq" id="wnext" aria-label="Next ammo">›</button></div><div class="wp" id="wp" role="group" aria-labelledby="armh"></div><p class="wd" id="wd"></p></aside>
  </div>
  <div class="tray">
   <div class="ctl">
@@ -363,14 +368,19 @@ function ui(){
  P.forEach((t,i)=>{$('n'+i).textContent=t.name;$('s'+i).textContent=t.score;$('pl'+i).classList.toggle('on',i===turn&&state!=='over')});
  $('mid').textContent=state==='over'?'Game over':'Shot '+Math.min(cfg.turns,fired[turn]+(state==='aim'||state==='cpu'||state==='drive'?1:0))+' of '+cfg.turns;
  $('wp').innerHTML=WEAP.map((w,i)=>p.has[i]?`<button class="chip${p.ammo[i]>0?'':' used'}" style="--c:${w.col}" data-i="${i}" aria-pressed="${i===sel}" ${!(p.ammo[i]>0)||!h?'disabled':''}><i></i>${w.name} <small>${p.ammo[i]===Infinity?'∞':p.ammo[i]>0?'×'+p.ammo[i]:'used'}</small></button>`:'').join('');
- const w=WEAP[sel];$('wd').innerHTML=`<b>${p.cpu?'Robo picked ':''}${w.name}</b>: ${w.desc}`;
+ const w=WEAP[sel],cnt=a=>a===Infinity?'∞':a>0?'×'+a:'used',op=$('arm').classList.contains('open');
+ $('armt').style.setProperty('--c',w.col);$('armt').innerHTML=`<i></i>${w.name} <small>${cnt(p.ammo[sel])}</small><span class="car" aria-hidden="true">${op?'▲':'▼'}</span>`;
+ $('armt').setAttribute('aria-label',`Ammo: ${w.name}. ${op?'Hide':'Show'} all ammo`);$('armt').setAttribute('aria-expanded',op);
+ $('armt').disabled=$('wprev').disabled=$('wnext').disabled=!h;
+ $('wd').innerHTML=`<b>${p.cpu?'Robo picked ':''}${w.name}</b>: ${w.desc}`;
  for(const id of['ang','pow','angm','angp','powm','powp','fire'])$(id).disabled=!h;
  $('ml').disabled=$('mr').disabled=!h||p.moves<1;$('mv').textContent=p.moves+' left';syncCtl();
  {const l=$('wp'),c=l.querySelector('[aria-pressed=true]');if(c&&l.scrollHeight>l.clientHeight){const t=c.offsetTop;if(t<l.scrollTop)l.scrollTop=t;else if(t+c.offsetHeight>l.scrollTop+l.clientHeight)l.scrollTop=t+c.offsetHeight-l.clientHeight}}
 }
 function cycle(d){const p=P[turn];if(!human())return;const av=WEAP.map((w,i)=>i).filter(i=>p.ammo[i]>0);sel=av[(av.indexOf(sel)+d+av.length)%av.length];ui()}
 function setAim(da,dp){const p=P[turn];if(!human())return;p.ang=Math.max(0,Math.min(180,p.ang+da));p.pow=Math.max(10,Math.min(100,p.pow+dp));syncCtl()}
-$('wp').onclick=e=>{const b=e.target.closest('.chip');if(b&&!b.disabled){sel=+b.dataset.i;ui()}};
+$('wp').onclick=e=>{const b=e.target.closest('.chip');if(b&&!b.disabled){sel=+b.dataset.i;$('arm').classList.remove('open');ui()}};
+$('armt').onclick=()=>{$('arm').classList.toggle('open');ui()};$('wprev').onclick=()=>cycle(-1);$('wnext').onclick=()=>cycle(1);
 $('ang').oninput=e=>{if(human()){P[turn].ang=+e.target.value;syncCtl()}};
 $('pow').oninput=e=>{if(human()){P[turn].pow=+e.target.value;syncCtl()}};
 $('angm').onclick=()=>setAim(-1,0);$('angp').onclick=()=>setAim(1,0);$('powm').onclick=()=>setAim(0,-1);$('powp').onclick=()=>setAim(0,1);
