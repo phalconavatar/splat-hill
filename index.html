@@ -7,7 +7,7 @@
    IDEA a toy diorama: two wind-up tanks with googly eyes on a hill
    PICTURE the live battlefield canvas, sky to grass, filling the first screen
    COLOUR AND TYPE sky blue ground, coral vs teal players, sunny yellow accent; Fredoka rounded
-   LAYOUT scoreboard bar, field, control tray stacked; tray wraps on phones */
+   LAYOUT scoreboard bar; field with ammo panel beside it on wide screens, below it on phones; control tray */
 :root{color-scheme:light dark;--bg:light-dark(#bfe6ff,#122236);--tray:light-dark(#ffffff,#1d3050);--ink:light-dark(#1b2a3c,#eef4ff);--mute:light-dark(#5a6b80,#a9bad3);--line:light-dark(#d6e6f5,#2e4669);--p0:#ff6b57;--p1:#15a39c;--sun:#ffc93c;--btn:light-dark(#eef6ff,#27406a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -34,14 +34,17 @@ canvas{display:block;width:100%;aspect-ratio:1000/560;cursor:crosshair}
 .seg button{min-height:40px;border:0;border-radius:10px;padding:0 12px;background:none;color:var(--ink);font:inherit;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--sun);color:#3a2a00;font-weight:600}
 .tray{background:var(--tray);border-radius:20px;margin-top:14px;padding:12px 14px}
-.wp{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
-.chip{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 12px 0 8px;border-radius:14px;border:2px solid var(--line);background:var(--btn);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.field{display:grid;gap:14px}
+.arm{background:var(--tray);border-radius:20px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.arm h2{margin:0 2px;font-size:15px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.wp{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.chip{display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 10px 4px 8px;text-align:left;line-height:1.15;border-radius:14px;border:2px solid var(--line);background:var(--btn);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
 .chip i{width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:inset -3px -3px 0 #0002,0 0 0 1px #0001}
-.chip small{font-size:13px;color:var(--mute)}
+.chip small{font-size:13px;color:var(--mute);margin-left:auto;white-space:nowrap}
 .chip[aria-pressed=true]{border-color:var(--sun);background:light-dark(#fff6d6,#4a3f12)}
 .chip:disabled{opacity:.4;cursor:default}.chip.used{text-decoration:line-through}
-.wd{margin:4px 2px 0;min-height:1.5em;color:var(--mute);font-size:15px}.wd b{color:var(--ink);font-weight:600}
-.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px 16px;align-items:end;margin-top:8px}
+.wd{margin:0 2px;min-height:1.5em;color:var(--mute);font-size:15px}.wd b{color:var(--ink);font-weight:600}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px 16px;align-items:end}
 .grp label,.grp>span{display:flex;justify-content:space-between;font-weight:500}
 output{font-variant-numeric:tabular-nums;color:var(--mute)}
 .row{display:flex;gap:6px;align-items:center}
@@ -53,7 +56,8 @@ output{font-variant-numeric:tabular-nums;color:var(--mute)}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible{outline:3px solid var(--p1);outline-offset:2px}
 .hint{margin:10px 0 0;color:var(--mute);font-size:14px}
-@media(max-width:600px){.sb{justify-content:flex-start}.top .ic{margin-left:auto}.card{padding:16px}.card h2{font-size:26px}}
+@media(min-width:900px){.wrap{max-width:1320px}.field{grid-template-columns:1fr 250px}.arm{contain:size;min-height:0}.wp{grid-template-columns:1fr;overflow-y:auto;flex:1;min-height:0;align-content:start;padding-right:2px}}
+@media(max-width:600px){.wp{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.chip{font-size:14px;min-height:40px}.sb{justify-content:flex-start}.top .ic{margin-left:auto}.card{padding:16px}.card h2{font-size:26px}}
 @media(prefers-reduced-motion:reduce){.pl{transition:none}}
 </style></head><body>
 <div class="wrap">
@@ -66,10 +70,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--p1);outline-off
   </div>
   <button class="ic" id="mute">Sound: on</button>
  </header>
- <div class="stage"><canvas id="cv" width="1000" height="560" aria-label="Battlefield"></canvas><div class="ov" id="ov"></div></div>
+ <div class="field">
+  <div class="stage"><canvas id="cv" width="1000" height="560" aria-label="Battlefield"></canvas><div class="ov" id="ov"></div></div>
+  <aside class="arm"><h2 id="armh">Ammo</h2><div class="wp" id="wp" role="group" aria-labelledby="armh"></div><p class="wd" id="wd"></p></aside>
+ </div>
  <div class="tray">
-  <div class="wp" id="wp" aria-label="Ammo"></div>
-  <p class="wd" id="wd"></p>
   <div class="ctl">
    <div class="grp"><label for="ang">Angle <output id="angv">55°</output></label><div class="row"><button class="sq" id="angm" aria-label="Angle down">−</button><input type="range" id="ang" min="0" max="180" value="55"><button class="sq" id="angp" aria-label="Angle up">+</button></div></div>
    <div class="grp"><label for="pow">Power <output id="powv">65</output></label><div class="row"><button class="sq" id="powm" aria-label="Power down">−</button><input type="range" id="pow" min="10" max="100" value="65"><button class="sq" id="powp" aria-label="Power up">+</button></div></div>
@@ -88,24 +93,24 @@ const WEAP=[
  {name:'Water Balloon',desc:'Old reliable. You never run out.',col:'#3fa9f5',r:30,dmg:30,fx:'splash'},
  {name:'Paint Bucket',desc:'A big pink splat.',col:'#ff4fa0',r:55,dmg:45,fx:'paint'},
  {name:'Giant Beach Ball',desc:'The biggest splat in the toy box.',col:'#ff8a3d',r:85,dmg:55,fx:'confetti'},
- {name:'Gumdrop Trio',desc:'Three gumdrops in a little spread.',col:'#9b5cff',r:24,dmg:22,fx:'confetti',split:[-5,0,5]},
- {name:'Gumdrop Fan',desc:'Five gumdrops in a wide fan.',col:'#c45cff',r:20,dmg:16,fx:'confetti',split:[-12,-6,0,6,12]},
- {name:'Gumball Volley',desc:'Five gumballs, one right after another.',col:'#ff5c8a',r:20,dmg:14,fx:'confetti',stream:5},
- {name:'Bouncy Ball',desc:'Boings three times, splatting on every bounce.',col:'#ff9f1c',r:22,dmg:16,fx:'confetti',bounces:3},
- {name:'Frog Hopper',desc:'Lands, then hops forward four more times.',col:'#4cc95b',r:20,dmg:14,fx:'splash',hop:4},
- {name:'Popcorn',desc:'Pops into six kernels at the top of its arc.',col:'#f5d547',r:18,dmg:12,fx:'popcorn',pop:6},
- {name:'Jelly Bean Rain',desc:'At the top of its arc, jelly beans rain down from the sky.',col:'#ff6fb5',r:16,dmg:9,fx:'confetti',rain:12},
- {name:'Dandelion',desc:'Bursts into fluffy seeds that float on the wind.',col:'#fff3a8',r:18,dmg:11,fx:'popcorn',seeds:6},
- {name:'Paper Airplane',desc:'Glides down slowly after it tops out. Wind pushes it hard.',col:'#f2f6ff',r:34,dmg:32,fx:'confetti',glide:1},
+ {name:'Gumdrop Trio',desc:'Three gumdrops in a little spread.',col:'#9b5cff',r:24,dmg:26,fx:'confetti',split:[-4,0,4]},
+ {name:'Gumdrop Fan',desc:'Five gumdrops in a wide fan.',col:'#c45cff',r:20,dmg:20,fx:'confetti',split:[-8,-4,0,4,8]},
+ {name:'Gumball Volley',desc:'Five gumballs, one right after another.',col:'#ff5c8a',r:20,dmg:12,fx:'confetti',stream:5},
+ {name:'Bouncy Ball',desc:'Boings three times, splatting on every bounce.',col:'#ff9f1c',r:24,dmg:22,fx:'confetti',bounces:3},
+ {name:'Frog Hopper',desc:'Lands, then hops forward four more times.',col:'#4cc95b',r:22,dmg:20,fx:'splash',hop:4},
+ {name:'Popcorn',desc:'Pops into five kernels at the top of its arc.',col:'#f5d547',r:18,dmg:14,fx:'popcorn',pop:5},
+ {name:'Jelly Bean Rain',desc:'Where it lands, jelly beans rain down from the sky.',col:'#ff6fb5',r:16,dmg:9,fx:'confetti',rain:12},
+ {name:'Dandelion',desc:'Bursts into fluffy seeds that float on the wind.',col:'#fff3a8',r:20,dmg:18,fx:'popcorn',seeds:7},
+ {name:'Paper Airplane',desc:'Glides down slowly after it tops out. Wind pushes it hard.',col:'#f2f6ff',r:38,dmg:40,fx:'confetti',glide:1},
  {name:'Piñata',desc:'Bursts on landing and flings candy everywhere.',col:'#ff6b57',r:26,dmg:14,fx:'confetti',pinata:8},
  {name:'Rain Cloud',desc:'Leaves a little cloud that drizzles on whoever is below.',col:'#8aa3c2',r:20,dmg:8,fx:'splash',cloud:14},
- {name:'Bubble Wrap',desc:'Pop-pop-pop! A line of pops along the ground.',col:'#bfe9ff',r:22,dmg:10,fx:'splash',chain:7},
+ {name:'Bubble Wrap',desc:'Pop-pop-pop! A line of pops along the ground.',col:'#bfe9ff',r:24,dmg:12,fx:'splash',chain:7},
  {name:'Rainbow Roller',desc:'Rolls downhill, then splats.',col:'#2ec27e',r:40,dmg:40,fx:'rainbow',roll:1},
  {name:'Snowball',desc:'Rolls downhill and gets bigger the farther it goes.',col:'#ffffff',r:14,dmg:46,fx:'snow',roll:1,grow:1},
  {name:'Mole',desc:'Digs underground toward the other side, then pops up with a splat.',col:'#7a5236',r:42,dmg:36,fx:'mud',dig:150},
- {name:'Bumblebee',desc:'Buzzes toward the other tank after a moment.',col:'#ffd23f',r:26,dmg:24,fx:'popcorn',home:1},
- {name:'Super Soaker',desc:'A fast, straight water jet. Power does not matter.',col:'#1f8fff',r:24,dmg:30,fx:'splash',beam:1},
- {name:'Zap Ball',desc:'Zaps the nearest tank close to where it lands.',col:'#7df9ff',r:20,dmg:10,fx:'spark',zap:34},
+ {name:'Bumblebee',desc:'Buzzes toward the other tank after a moment.',col:'#ffd23f',r:28,dmg:32,fx:'popcorn',home:1},
+ {name:'Super Soaker',desc:'A straight water jet that cuts right through hills. Power does not matter.',col:'#1f8fff',r:24,dmg:30,fx:'splash',beam:1},
+ {name:'Zap Ball',desc:'Zaps the nearest tank close to where it lands.',col:'#7df9ff',r:20,dmg:10,fx:'spark',zap:28},
  {name:'Mud Pie',desc:'Builds a hill instead of digging one.',col:'#8a5a3b',r:50,dmg:6,fx:'mud',mound:1,util:1},
  {name:'Beanstalk',desc:'Grows a tall wall of dirt. Hide behind it!',col:'#3fae4a',r:14,dmg:0,fx:'leaf',tower:1,util:1},
  {name:'Steamroller',desc:'Flattens the ground where it lands.',col:'#ffb000',r:90,dmg:0,fx:'mud',flatten:1,util:1},
@@ -158,7 +163,7 @@ function fire(){
  const a=p.ang*Math.PI/180,v=w.beam?1000:p.pow/100*VMAX,bx=p.x+Math.cos(a)*24,by=p.y-16-Math.sin(a)*24;
  const n=w.stream||1;
  for(let k=0;k<n;k++)for(const d of w.split||[0]){const aa=a+d*Math.PI/180;
-  shots.push(ball({kind:w.beam?'beam':'ball',x:bx,y:by,vx:Math.cos(aa)*v,vy:-Math.sin(aa)*v,w,b:w.bounces||0,hops:w.hop||0,popped:!(w.pop||w.rain||w.seeds),owner:turn,delay:k*.16}))}
+  shots.push(ball({kind:w.beam?'beam':'ball',x:bx,y:by,vx:Math.cos(aa)*v,vy:-Math.sin(aa)*v,w,b:w.bounces||0,hops:w.hop||0,popped:!(w.pop||w.seeds),owner:turn,delay:k*.16}))}
  state='fly';snd('fire');say(w.name+'!');ui();
 }
 function tankHit(x,y){return P.find(t=>Math.hypot(x-t.x,y-(t.y-10))<19)}
@@ -180,19 +185,22 @@ function stepShot(s,dt){
   s.x=nx;s.y=ny;return true}
  if(s.kind==='beam'){s.x+=s.vx*dt;s.y+=s.vy*dt;
   if(s.x<-20||s.x>W+20||s.y<-200||s.y>H+20)return false;
-  if(tankHit(s.x,s.y)||s.y>=ground[ci(s.x)]){boom(s.x,s.y,s,w);return false}return true}
+  if(tankHit(s.x,s.y)){boom(s.x,s.y,s,w);return false}
+  if(s.y>=ground[ci(s.x)]){if(s.y>H-12||(s.dirt=(s.dirt||0)+1000*dt)>320){boom(s.x,s.y,s,w);return false} // cut a trench through the hill
+   for(let i=-9;i<=9;i++){const c=ci(s.x+i);ground[c]=Math.min(H-6,Math.max(ground[c],s.y+9))}if(Math.random()<.4)parts.push({x:s.x,y:s.y,vx:rnd(-60,60),vy:rnd(-160,-60),life:.5,col:pick(FX.mud),sz:rnd(3,6)})}
+  return true}
  // ordinary flying thing
  let g=G*(s.gs||1);
  if(w.home&&s.t>.55){const e=P[1-s.owner],dx=e.x-s.x,dy=e.y-14-s.y,d=Math.hypot(dx,dy)||1,sp=330,k=Math.min(1,2.6*dt);
   s.vx+=(dx/d*sp-s.vx)*k;s.vy+=(dy/d*sp-s.vy)*k;g*=.15;if(Math.random()<.3)parts.push({x:s.x,y:s.y,vx:0,vy:0,life:.3,col:'#ffe98a',sz:3})}
  s.vx+=wind*(s.ws||1)*dt;s.vy+=g*dt;
  if(s.cap&&s.vy>s.cap)s.vy=s.cap;
- if(w.glide&&s.vy>0){s.vy=Math.min(s.vy,65);s.ws=1.8}
+ if(w.glide&&s.vy>0){s.vy=Math.min(s.vy,65);s.ws=1.2;s.vx*=1-.9*dt}
  s.x+=s.vx*dt;s.y+=s.vy*dt;
  if(!s.popped&&s.vy>0){s.popped=true;const k=kid(w);
-  if(w.pop){for(let i=0;i<w.pop;i++)shots.push(ball({x:s.x,y:s.y,vx:s.vx+(i-(w.pop-1)/2)*45,vy:rnd(-60,20),w:k,owner:s.owner}));burst(s.x,s.y,'popcorn',14,140);snd('pop');return false}
+  if(w.pop){for(let i=0;i<w.pop;i++)shots.push(ball({x:s.x,y:s.y,vx:s.vx+(i-(w.pop-1)/2)*22,vy:rnd(-30,10),w:k,owner:s.owner}));burst(s.x,s.y,'popcorn',14,140);snd('pop');return false}
   if(w.seeds){for(let i=0;i<w.seeds;i++)shots.push(ball({x:s.x,y:s.y,vx:s.vx*.5+(i-(w.seeds-1)/2)*35,vy:rnd(-80,0),w:k,owner:s.owner,cap:45,ws:2.4,gs:.5}));burst(s.x,s.y,'popcorn',10,90);snd('pop');return false}
-  if(w.rain){for(let i=0;i<w.rain;i++)shots.push(ball({x:s.x+rnd(-110,110),y:-20,vy:60,w:k,owner:s.owner,delay:i*.07,ws:.3}));burst(s.x,s.y,'confetti',12,120);snd('pop');return false}}
+}
  if(s.t>12||s.x<-60||s.x>W+60||s.y>H+60)return false;
  const th=tankHit(s.x,s.y),xi=Math.round(s.x);
  if(th||(xi>=0&&xi<W&&s.y>=ground[xi]))return impact(s,s.x,th?s.y:ground[xi],!!th);
@@ -206,9 +214,10 @@ function impact(s,x,y,onTank){
  if(!onTank&&s.hops>0){s.hops--;boom(x,y,s,w);s.vx=(Math.sign(s.vx)||1)*130;s.vy=-240;s.y=ground[ci(x)]-3;snd('bounce');return true}
  if(!onTank&&w.roll){const xi=ci(x),sl=ground[ci(xi+5)]-ground[ci(xi-5)];s.dir=Math.abs(sl)<1?Math.sign(s.vx)||1:Math.sign(sl);s.kind='roll';s.y=ground[xi];s.t=0;s.r=w.r;return true}
  if(!onTank&&w.dig){s.kind='dig';s.dir=Math.sign(s.vx)||1;s.dist=0;s.t=0;burst(x,y,'mud',10,100);return true}
+ if(w.rain){for(let i=0;i<w.rain;i++)shots.push(ball({x:x+rnd(-65,65),y:-20,vy:60,w:k,owner:s.owner,delay:.3+i*.07,ws:.3}));burst(x,y,'confetti',12,120);snd('pop');return false}
  if(w.pinata){boom(x,y,s,w);for(let i=0;i<w.pinata;i++)shots.push(ball({x,y:y-8,vx:rnd(-170,170),vy:rnd(-340,-180),w:{...k,r:18,dmg:9},owner:s.owner}));return false}
  if(w.cloud){boom(x,y,s,w);shots.push({kind:'cloud',x,y:Math.max(70,y-170),left:w.cloud,next:.5,w,owner:s.owner,t:0,delay:0,trail:[]});return false}
- if(w.chain){shots.push({kind:'chain',x,dir:Math.sign(s.vx)||1,left:w.chain,next:0,w:{...k,chain:0},owner:s.owner,t:0,delay:0,trail:[]});return false}
+ if(w.chain){shots.push({kind:'chain',x:x-(Math.sign(s.vx)||1)*60,dir:Math.sign(s.vx)||1,left:w.chain,next:0,w:{...k,chain:0},owner:s.owner,t:0,delay:0,trail:[]});return false}
  if(w.zap){boom(x,y,s,w);let best=null,bd=170;for(const t of P){const d=Math.hypot(t.x-x,t.y-10-y);if(d<bd){bd=d;best=t}}
   if(best){parts.push({bolt:1,x,y,x2:best.x,y2:best.y-12,life:.6,col:'#7df9ff'});award(best,w.zap,s.owner);burst(best.x,best.y-12,'spark',16,160);snd('zap')}return false}
  if(w.pogo){const p=P[s.owner],e=P[1-s.owner];let nx=Math.max(20,Math.min(W-20,x));if(Math.abs(nx-e.x)<40)nx=e.x+(nx<e.x?-40:40);nx=Math.max(20,Math.min(W-20,nx));
@@ -223,7 +232,7 @@ function boom(x,y,s,w,r=w.r){
  else if(w.flatten){for(let i=-r;i<=r;i++){const c=ci(x+i),f=Math.min(1,(r-Math.abs(i))/30);ground[c]=Math.min(H-6,ground[c]*(1-f)+y*f)}}
  else for(let i=-r;i<=r;i++){const c=ci(x+i),h=Math.sqrt(r*r-i*i),top=y-h,bot=y+h,g=ground[c];
   if(bot>g)ground[c]=Math.min(H-6,g+bot-Math.max(top,g))}
- const dmg=w.grow?Math.round(w.dmg*r/64):w.dmg;
+ const dmg=w.grow?Math.round(w.dmg*(.55+.45*r/64)):w.dmg;
  if(dmg>0)for(const t of P){const d=Math.hypot(t.x-x,(t.y-10)-y),R=r+16;if(d<R)award(t,Math.max(1,Math.round(dmg*(1-d/R*.6))),s.owner)}
  burst(x,y,w.fx,Math.round(Math.min(60,r*.9)),Math.min(400,r*5));parts.push({ring:1,x,y,r,life:.35,col:w.col});
  shake=Math.min(10,Math.max(shake,r/6));snd('boom',r);
@@ -265,7 +274,8 @@ function update(dt){
  if(state==='cpu'){const p=P[turn],m=p.aim;cpuT+=dt;
   if(cpuT>.5){p.ang+=Math.sign(m.a-p.ang)*Math.min(Math.abs(m.a-p.ang),70*dt);p.pow+=Math.sign(m.pw-p.pow)*Math.min(Math.abs(m.pw-p.pow),60*dt);syncCtl()}
   if(cpuT>1.6&&Math.abs(p.ang-m.a)<.1&&Math.abs(p.pow-m.pw)<.1)fire()}
- for(let k=0;k<3;k++)shots=shots.filter(s=>{if(k===0&&s.delay<=0&&(s.kind==='ball'||s.kind==='beam')){s.trail.push(s.x,s.y);if(s.trail.length>24)s.trail.splice(0,2)}return stepShot(s,dt/3)});
+ for(let k=0;k<3;k++){const cur=shots;shots=[]; // pieces spawned mid-step (kernels, beans, candy…) land in the fresh list
+  const keep=cur.filter(s=>{if(k===0&&s.delay<=0&&(s.kind==='ball'||s.kind==='beam')){s.trail.push(s.x,s.y);if(s.trail.length>24)s.trail.splice(0,2)}return stepShot(s,dt/3)});shots=keep.concat(shots)}
  if(state==='fly'&&!shots.length){state='settle';settleT=0}
  if(state==='settle'&&(settleT+=dt)>1&&P.every(t=>Math.abs(t.y-groundAt(t.x))<.5))endTurn();
  for(const q of parts){q.life-=dt;if(!q.ring&&!q.bolt){q.vy+=G*.6*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.rot+=dt*8}}
@@ -356,7 +366,7 @@ function ui(){
  const w=WEAP[sel];$('wd').innerHTML=`<b>${p.cpu?'Robo picked ':''}${w.name}</b>: ${w.desc}`;
  for(const id of['ang','pow','angm','angp','powm','powp','fire'])$(id).disabled=!h;
  $('ml').disabled=$('mr').disabled=!h||p.moves<1;$('mv').textContent=p.moves+' left';syncCtl();
- $('wp').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+ {const l=$('wp'),c=l.querySelector('[aria-pressed=true]');if(c&&l.scrollHeight>l.clientHeight){const t=c.offsetTop;if(t<l.scrollTop)l.scrollTop=t;else if(t+c.offsetHeight>l.scrollTop+l.clientHeight)l.scrollTop=t+c.offsetHeight-l.clientHeight}}
 }
 function cycle(d){const p=P[turn];if(!human())return;const av=WEAP.map((w,i)=>i).filter(i=>p.ammo[i]>0);sel=av[(av.indexOf(sel)+d+av.length)%av.length];ui()}
 function setAim(da,dp){const p=P[turn];if(!human())return;p.ang=Math.max(0,Math.min(180,p.ang+da));p.pow=Math.max(10,Math.min(100,p.pow+dp));syncCtl()}
