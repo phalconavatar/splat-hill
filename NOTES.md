@@ -45,3 +45,9 @@ Water Balloon (unlimited ammo) scores about 21 on a perfect hit. One-shot weapon
 - Play-tested in the browser: Jelly Bean Rain, Popcorn and the Super Soaker trench all work, with no console errors.
 
 Ready to commit.
+
+## 2026-12-18
+
+- **Power range:** `VMAX` 640→900. A cross-field shot used to need ~84 power (often 90+); it's now ~55–65, so the slider has real range.
+- **Tracer Drops:** new weapon, five drops at the same angle and power −10/−5/0/+5/+10 (`spread`). Their paths stay drawn, labelled, until that player fires again (`marks`).
+- **Snoozy:** new easiest Robo level (big aim error, half its shots are Water Balloons). On Snoozy the human's aim arc doesn't fade and runs ~75% of the way to the landing spot. Robo aim errors were scaled down to match the faster shots; Sharp is still the default.
